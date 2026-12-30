@@ -1,0 +1,546 @@
+========================= misc =========================
+
+mysql -u root -p
+help (\?), clear (\c), quit (\q)
+
+-- comment
+#  comment
+/* comment */
+
+naming: snake_case
+table: plural
+column: singular
+constraint, index: prefix_table_column
+prefix: pk, fk, uq, chk, idx
+
+integer: [UNSIGNED] TINYINT, SMALLINT, MEDIUMINT, INT, BIGINT
+fixed: DECIMAL(M, D)
+float: FLOAT, DOUBLE
+string: CHAR(M), VARCHAR(M)
+binary: BINARY(M), VARBINARY(M)
+text: TINYTEXT, TEXT, MEDIUMTEXT, LONGTEXT
+blob: TINYBLOB, BLOB, MEDIUMBLOB, LONGBLOB
+time: DATE, TIME, DATETIME, TIMESTAMP, YEAR
+boolean: BOOL (TINYINT(1))
+
+DATE: 'YYYY-MM-DD'
+TIME: 'hh:mm:ss'
+DATETIME/TIMESTAMP: 'YYYY-MM-DD hh:mm:ss'
+YEAR: YYYY
+
+'sth': string literals
+"sth": string literals / identifiers
+`sth`: identifiers
+
+arithmetic: +, -, *, /, %, DIV, MOD
+comparison: =, !=, <>, <, >, <=, >=, <=>, IS
+logical: AND, OR, NOT
+special: BETWEEN, LIKE, REGEXP, IN, EXISTS, ANY, ALL
+combine: UNION, INTERSECT, EXCEPT
+bitwise: &, |, ^, ~, <<, >>
+
+note: IS [NOT] NULL/UNKNOWN/TRUE/FALSE
+
+========================= databases =========================
+
+CREATE DATABASE [IF NOT EXISTS] database_name;
+DROP DATABASE [IF EXISTS] database_name;
+
+SHOW DATABASES;
+USE database_name;
+
+========================= tables =========================
+
+CREATE TABLE [IF NOT EXISTS] table_name
+(
+    column1 dataType,
+    column2 dataType,
+    ...
+);
+
+SHOW TABLES; 
+
+DESCRIBE table_name;
+SHOW CREATE TABLE table_name;
+
+DROP TABLE [IF EXISTS] table_name;
+TRUNCATE TABLE table_name;
+
+RENAME TABLE old_name TO new_name;
+
+ALTER TABLE table_name
+RENAME TO new_name;
+
+========================= columns =========================
+
+ALTER TABLE table_name
+ADD column_name dataType [constraints] [position];
+
+ALTER TABLE table_name
+DROP column_name;
+
+ALTER TABLE table_name
+CHANGE old_name new_name newDataType [constraints] [position];
+
+ALTER TABLE table_name
+MODIFY column_name newDataType [constraints] [position];
+
+positions: FIRST, AFTER column_name
+column-level: AUTO_INCREMENT, NOT NULL, DEFAULT
+table-level: CHECK, UNIQUE, PRIMARY KEY, FOREIGN KEY
+
+========================= auto increment =========================
+
+CREATE TABLE table_name
+(
+    column_name dataType constraints AUTO_INCREMENT,
+    ...
+);
+
+ALTER TABLE table_name
+ADD column_name dataType constraint AUTO_INCREMENT;
+
+ALTER TABLE table_name
+MODIFY column_name dataType AUTO_INCREMENT;
+
+ALTER TABLE table_name
+AUTO_INCREMENT = nextValue;
+
+ALTER TABLE table_name
+MODIFY column_name dataType;
+
+data types: [UNSIGNED] integers
+constraints: PRIMARY KEY, UNIQUE NOT NULL
+
+gaps created: delete, failed insert, transaction rollback
+counter reset: truncate table
+counter not updated: inserting null or value < max, setting nextValue < max
+counter updated: inserting value > max, setting nextValue > max
+
+========================= not null =========================
+
+CREATE TABLE table_name (
+    column_name dataType NOT NULL,
+    ...
+);
+
+ALTER TABLE table_name
+ADD column_name dataType NOT NULL;
+
+ALTER TABLE table_name
+MODIFY column_name dataType NOT NULL;
+
+ALTER TABLE table_name
+MODIFY column_name dataType NULL;
+
+note: empty strings are not null
+
+========================= default =========================
+
+CREATE TABLE table_name (
+    column_name dataType DEFAULT value,
+    ...
+);
+
+ALTER TABLE table_name
+ADD column_name dataType DEFAULT value;
+
+ALTER TABLE table_name
+MODIFY column_name dataType DEFAULT value;
+
+ALTER TABLE table_name
+ALTER column_name SET DEFAULT value;
+
+ALTER TABLE table_name
+ALTER column_name DROP DEFAULT;
+
+========================= check =========================
+
+CREATE TABLE table_name (
+    column_name dataType CHECK (condition),
+    ...
+);
+
+ALTER TABLE table_name
+ADD column_name dataType CHECK (condition);
+
+ALTER TABLE table_name
+MODIFY column_name dataType CHECK (condition);
+
+CREATE TABLE table_name (
+    column_name dataType,
+    ...,
+
+    [CONSTRAINT constraint_name] CHECK (condition)
+);
+
+ALTER TABLE table_name
+ADD [CONSTRAINT constraint_name] CHECK (condition);
+
+ALTER TABLE table_name
+DROP CONSTRAINT/CHECK constraint_name;
+
+========================= unique =========================
+
+CREATE TABLE table_name (
+    column_name dataType UNIQUE,
+    ...
+);
+
+ALTER TABLE table_name
+ADD column_name dataType UNIQUE;
+
+CREATE TABLE table_name
+(
+    column_name dataType,
+    ...,
+
+    [CONSTRAINT constraint_name] UNIQUE (columns...)
+);
+
+ALTER TABLE table_name
+ADD [CONSTRAINT constraint_name] UNIQUE (columns...);
+
+ALTER TABLE table_name
+DROP CONSTRAINT/INDEX constraint_name;
+
+DROP INDEX constraint_name ON table_name;
+
+note: every null is unique
+
+========================= primary key =========================
+
+CREATE TABLE table_name (
+    column_name dataType PRIMARY KEY,
+    ...
+);
+
+CREATE TABLE table_name
+(
+    column_name dataType,
+    ...,
+
+    [CONSTRAINT constraint_name] PRIMARY KEY (columns...)
+);
+
+ALTER TABLE table_name
+ADD [CONSTRAINT constraint_name] PRIMARY KEY (columns...);
+
+ALTER TABLE table_name
+DROP PRIMARY KEY;
+
+note: no duplicates or nulls allowed
+
+========================= foreign key =========================
+
+CREATE TABLE table_name
+(
+    column_name dataType,
+    ...,
+
+    [CONSTRAINT constraint_name] FOREIGN KEY (columns...)
+    REFERENCES parent_table (parent_columns...)
+    [ON DELETE cascadingAction]
+    [ON UPDATE cascadingAction]
+);
+
+ALTER TABLE table_name
+ADD [CONSTRAINT constraint_name] FOREIGN KEY (columns...)
+REFERENCES parent_table (parent_columns...)
+[ON DELETE cascadingAction]
+[ON UPDATE cascadingAction];
+
+ALTER TABLE table_name
+DROP CONSTRAINT / FOREIGN KEY constraint_name;
+
+cascading actions: CASCADE, RESTRICT, NO ACTION, SET NULL
+note: no new values allowed in child's foreign key column
+
+========================= insert, delete, update =========================
+
+INSERT INTO table_name [(columns...)]
+VALUES (row1_values...), (row2_values...);
+
+DELETE FROM table_name 
+[WHERE condition];
+
+UPDATE table_name
+SET column1 = value1, column2 = value2, ...
+[WHERE condition];
+
+note: always use where in delete and update
+
+========================= select, clauses =========================
+
+SELECT expression [AS alias];
+
+SELECT * FROM table_name
+[WHERE condition];
+
+SELECT table_name.* FROM table_name
+[WHERE condition];
+
+SELECT [DISTINCT] columns...
+FROM table_name
+[WHERE condition];
+
+SELECT column1, column2, aggregateFunction(column_name) [AS alias]
+FROM table_name
+[WHERE condition]
+GROUP BY column1, column2
+[HAVING aggregateCondition];
+
+SELECT columns...
+FROM table_name
+[WHERE condition]
+ORDER BY column1 [ASC/DESC], column2 [ASC/DESC], ...;
+
+SELECT columns...
+FROM table_name
+[WHERE condition]
+LIMIT [offset,] rowCount;
+
+========================= aggregate functions =========================
+
+SELECT COUNT(*)
+FROM table_name
+
+SELECT COUNT([DISTINCT] column_name)
+FROM table_name
+
+SELECT SUM([DISTINCT] column_name)
+FROM table_name
+
+SELECT MIN(column_name)
+FROM table_name;
+
+SELECT MAX(column_name)
+FROM table_name;
+
+SELECT AVG(column_name)
+FROM table_name;
+
+note: COUNT(column_name) excludes nulls
+
+========================= join =========================
+
+SELECT columns...
+FROM table1, table2
+[where table1.column_name = table2.column_name];
+
+SELECT columns...
+FROM table1
+CROSS JOIN table2;
+
+SELECT columns...
+FROM table1
+NATURAL JOIN table2;
+
+SELECT columns...
+FROM table1
+[INNER] JOIN table2
+ON table1.column_name = table2.column_name
+[\ USING (column_name)];
+
+SELECT columns...
+FROM table1
+LEFT/RIGHT JOIN table2 
+ON table1.column_name = table2.column_name
+[\ USING (column_name)];
+
+SELECT columns...
+FROM table_name a
+INNER/LEFT JOIN table_name b
+ON a.column_name = b.column_name
+[\ USING (column_name)];
+
+full join: union of left and right join
+
+========================= subqueries =========================
+
+SELECT columns...
+FROM table_name
+WHERE column_name operator (subquery);
+
+SELECT columns...
+FROM (subquery);
+
+note: no semicolon after subquery
+
+========================= between =========================
+
+SELECT columns...
+FROM table_name
+WHERE column_name [NOT] BETWEEN value1 AND value2;
+
+note: inclusive range, nulls ignored
+
+========================= like =========================
+
+SELECT columns...
+FROM table_name
+WHERE [BINARY] column_name [NOT] LIKE 'pattern';
+
+substring: % (empty string too)
+character: _ (exactly one char)
+
+note: case insensitive without binary
+
+========================= in, exists, any, all =========================
+
+SELECT columns...
+FROM table_name
+WHERE column_name [NOT] IN (values.../subquery);
+
+SELECT columns...
+FROM table_name
+WHERE (columns...) [NOT] IN (subquery);
+
+SELECT columns...
+FROM table_name
+WHERE [NOT] EXISTS (subquery);
+
+SELECT columns...
+FROM table_name
+WHERE column_name operator ANY (subquery);
+
+SELECT columns...
+FROM table_name
+WHERE column_name operator ALL (subquery);
+
+========================= set operations =========================
+
+SELECT columns...
+FROM table_name
+UNION [DISTINCT/ALL]
+SELECT columns...
+FROM table_name
+
+SELECT columns...
+FROM table_name
+INTERSECT [DISTINCT/ALL]
+SELECT columns...
+FROM table_name
+
+SELECT columns...
+FROM table_name
+EXCEPT [DISTINCT/ALL]
+SELECT columns...
+FROM table_name
+
+union alt: IN (subquery1) OR IN (subquery2)
+insersect alt: IN (subquery)
+except alt: [NOT] IN (subquery)
+
+note: match column count, data type, order
+
+========================= views =========================
+
+CREATE [OR REPLACE] VIEW view_name [(columns...)] AS
+-- query
+
+SELECT * FROM view_name;
+DROP VIEW view_name;
+
+SHOW FULL TABLES
+WHERE table_type = 'view';
+
+========================= indices =========================
+
+CREATE TABLE table_name
+(
+    column_name dataType,
+    ...,
+
+    INDEX(columns...)
+);
+
+CREATE INDEX index_name
+ON table_name (columns...);
+
+SHOW INDEX FROM table_name;
+
+DROP INDEX index_name
+ON table_name;
+
+ALTER TABLE table_name
+DROP INDEX index_name;
+
+EXPLAIN -- query
+
+========================= stored procedures =========================
+
+DELIMITER //
+
+CREATE PROCEDURE procedure_name(params...)
+BEGIN
+    -- query
+END //
+
+DELIMITER ;
+
+CALL procedure_name(args...);
+DROP PROCEDURE [IF EXISTS] procedure_name;
+
+param: [mode] column_name dataType
+modes: IN (default), OUT, INOUT
+
+========================= stored functions =========================
+
+DELIMITER //
+
+CREATE FUNCTION function_name(params...)
+RETURNS dataType
+[NOT] DETERMINISTIC
+
+BEGIN
+    -- logic
+END //
+
+DELIMITER ;
+
+logic example:
+    DECLARE variable dataType;
+    
+    IF condition1 THEN
+	SET variable = value1;
+    ELSEIF condition2 THEN
+	SET variable = value2;
+    ELSE
+	SET variable = value3;
+    END IF;
+
+    RETURN variable;
+
+DROP FUNCTION [IF EXISTS] function_name;
+
+param: column_name dataType
+called: like built in functions
+
+========================= triggers =========================
+
+DELIMITER //
+
+CREATE TRIGGER trigger_name
+BEFORE/AFTER INSERT/DELETE/UPDATE
+ON table_name FOR EACH ROW
+
+BEGIN
+    -- logic
+END //
+
+DELIMITER ;
+
+logic example:
+    IF condition THEN
+	SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'text';
+    END IF;
+
+insert: NEW.column_name
+delete: OLD.column_name
+update: NEW.column_name, OLD.column_name
+
+========================= end =========================
+
+built in functions
+date time operations
